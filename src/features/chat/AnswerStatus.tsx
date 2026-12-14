@@ -1,4 +1,4 @@
-import type { AnswerMessage } from "@/lib/chat";
+import { problemOf, type AnswerMessage } from "@/lib/chat";
 import { retry } from "./chatStore";
 import type { ChatText } from "./types";
 
@@ -17,6 +17,8 @@ export function AnswerStatus({ text, answer, isLast }: AnswerStatusProps) {
     const isSearching = answer.tool === "search_stays" || answer.tool === "open_results";
     return <p className="animate-pulse text-muted motion-reduce:animate-none">{isSearching ? text.searching : text.thinking}</p>;
   }
+  // `ChatWarning` shows it instead.
+  if (isLast && problemOf([answer])) return null;
   return (
     <p className="text-sm text-muted">
       {text.ended[answer.status]}{" "}

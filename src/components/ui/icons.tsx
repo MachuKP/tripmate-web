@@ -56,6 +56,14 @@ export function ChatIcon() {
   );
 }
 
+export function WarningIcon() {
+  return (
+    <Icon>
+      <path d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17v.01" />
+    </Icon>
+  );
+}
+
 export function SendIcon() {
   return (
     <Icon>

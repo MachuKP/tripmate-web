@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerText, applyEvent, parseSavedMessages, toRequest, type AnswerMessage, type ChatMessage } from "./chat.ts";
+import { answerText, applyEvent, parseSavedMessages, problemOf, toRequest, type AnswerMessage, type ChatMessage } from "./chat.ts";
 
 const empty: AnswerMessage = { id: "a", role: "assistant", parts: [], status: "streaming" };
 
@@ -64,4 +64,12 @@ test("restores a saved chat", () => {
   assert.equal(restored.role === "assistant" && restored.status, "stopped");
   assert.deepEqual(parseSavedMessages("{broken"), []);
   assert.deepEqual(parseSavedMessages(null), []);
+});
+
+test("only an unfinished last answer blocks the chat", () => {
+  const ended = (status: AnswerMessage["status"]) => problemOf([{ ...empty, status }]);
+  assert.deepEqual((["failed", "limit", "offline"] as const).map(ended), ["failed", "limit", "offline"]);
+  assert.deepEqual((["done", "stopped", "refused", "streaming"] as const).map(ended), Array(4).fill(undefined));
+  assert.equal(problemOf([{ ...empty, status: "failed" }, { id: "1", role: "user", text: "Hi", page: "/" }]), undefined);
+  assert.equal(problemOf([]), undefined);
 });

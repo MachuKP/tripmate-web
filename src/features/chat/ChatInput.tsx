@@ -7,17 +7,18 @@ interface ChatInputProps {
   ref: Ref<HTMLTextAreaElement>;
   text: ChatText;
   isAnswering: boolean;
+  isBlocked: boolean;
   onSend: (message: string) => void;
   onStop: () => void;
 }
 
 /** Enter sends and Shift+Enter starts a new line. While answering, the button stops the AI. */
-export function ChatInput({ ref, text, isAnswering, onSend, onStop }: ChatInputProps) {
+export function ChatInput({ ref, text, isAnswering, isBlocked, onSend, onStop }: ChatInputProps) {
   const [draft, setDraft] = useState("");
   const message = draft.trim();
 
   function submit() {
-    if (!message || isAnswering) return;
+    if (!message || isAnswering || isBlocked) return;
     onSend(message);
     setDraft("");
   }
@@ -37,24 +38,27 @@ export function ChatInput({ ref, text, isAnswering, onSend, onStop }: ChatInputP
       }}
       className="shrink-0 border-t border-line p-3"
     >
-      <div className="flex items-end gap-2 rounded-xl border border-control bg-canvas p-1.5 focus-within:border-accent">
+      <div className={`flex items-end gap-2 rounded-xl border bg-canvas p-1.5 ${isBlocked ? "border-line opacity-60" : "border-control focus-within:border-accent"}`}>
         <textarea
           ref={ref}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
+          // Not `disabled`, which would drop keyboard focus and stop Escape closing the chat.
+          readOnly={isBlocked}
+          aria-disabled={isBlocked}
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
           aria-label={text.inputLabel}
           placeholder={text.placeholder}
-          className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 outline-none placeholder:text-muted"
+          className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 outline-none placeholder:text-muted read-only:cursor-not-allowed"
         />
         {isAnswering ? (
           <button key="stop" type="button" onClick={onStop} aria-label={text.stop} className={buttonClass}>
             <StopIcon />
           </button>
         ) : (
-          <button key="send" type="submit" disabled={!message} aria-label={text.send} className={buttonClass}>
+          <button key="send" type="submit" disabled={!message || isBlocked} aria-label={text.send} className={buttonClass}>
             <SendIcon />
           </button>
         )}

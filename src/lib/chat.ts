@@ -17,6 +17,9 @@ export interface UserMessage {
 
 export type ChatErrorCode = "failed" | "refused" | "limit" | "offline";
 
+/** A reason the chat can't go on until the visitor tries again. After a refusal they can just ask something else. */
+export type ChatProblem = Exclude<ChatErrorCode, "refused">;
+
 export type AnswerPart =
   | { type: "text"; text: string }
   /** `search` keeps the dates and filters in the cards' links. */
@@ -66,6 +69,14 @@ export function answerText(answer: AnswerMessage): string {
   return answer.parts
     .flatMap((part) => (part.type === "text" ? [part.text.trim()] : []))
     .join("\n\n");
+}
+
+/** Why the last answer didn't finish, if that blocks the chat. */
+export function problemOf(messages: ChatMessage[]): ChatProblem | undefined {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant") return undefined;
+  const { status } = last;
+  return status === "failed" || status === "limit" || status === "offline" ? status : undefined;
 }
 
 /** The conversation as the API expects it. Starts and ends with a visitor's message. */

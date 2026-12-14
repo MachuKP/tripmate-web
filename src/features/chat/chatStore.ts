@@ -8,10 +8,12 @@ import { readEvents } from "@/lib/sse";
 interface ChatState {
   isOpen: boolean;
   messages: ChatMessage[];
+  /** Whether the server was out of reach when a new chat was opened. */
+  isOffline: boolean;
 }
 
 const STORAGE_KEY = "tripmate-chat";
-const INITIAL: ChatState = { isOpen: false, messages: [] };
+const INITIAL: ChatState = { isOpen: false, messages: [], isOffline: false };
 
 let state: ChatState | undefined;
 let request: AbortController | undefined;
@@ -57,6 +59,16 @@ export function retry() {
   const { messages } = getState();
   const lastQuestion = messages.findLastIndex((message) => message.role === "user");
   if (!request && lastQuestion >= 0) void ask(messages.slice(0, lastQuestion + 1));
+}
+
+/** Checks that the server can be reached, so a new chat can say it's offline before anyone types. */
+export async function checkConnection() {
+  let isOffline = true;
+  try {
+    const response = await fetch("/api/search-options", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    isOffline = !response.ok;
+  } catch {}
+  setState({ isOffline });
 }
 
 /** Stops the answer, keeping what has arrived. The server then stops the AI too. */
@@ -149,6 +161,7 @@ function load(): ChatState {
     return {
       isOpen: sessionStorage.getItem(`${STORAGE_KEY}-open`) === "true",
       messages: parseSavedMessages(sessionStorage.getItem(STORAGE_KEY)),
+      isOffline: false,
     };
   } catch {
     return INITIAL;

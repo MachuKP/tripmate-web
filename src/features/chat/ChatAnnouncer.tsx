@@ -1,11 +1,17 @@
-import { answerText, type ChatMessage } from "@/lib/chat";
+import { answerText, type ChatMessage, type ChatProblem } from "@/lib/chat";
 import type { ChatText } from "./types";
 
+interface ChatAnnouncerProps {
+  text: ChatText;
+  last?: ChatMessage;
+  problem?: ChatProblem;
+}
+
 /** Reads out each answer once it is finished, not word by word. */
-export function ChatAnnouncer({ text, last }: { text: ChatText; last?: ChatMessage }) {
+export function ChatAnnouncer({ text, last, problem }: ChatAnnouncerProps) {
   return (
     <p role="status" className="sr-only">
-      {last?.role === "assistant" && describe(text, last)}
+      {problem ? text.ended[problem] : last?.role === "assistant" && describe(text, last)}
     </p>
   );
 }
