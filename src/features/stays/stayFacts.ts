@@ -18,6 +18,13 @@ export function getSizeFacts(stay: StaySummary, text: StayText, locale: Locale):
   ].filter((fact) => fact !== null);
 }
 
+const LONG_MINIMUM_NIGHTS = 7;
+
+/** "14 nights minimum" when a stay needs a week or more, as that rules it out for most trips. */
+export function longMinimumStay(stay: StaySummary, text: StayText, locale: Locale): string | null {
+  return stay.minNights >= LONG_MINIMUM_NIGHTS ? formatCount(stay.minNights, text.minNights, locale) : null;
+}
+
 export function propertyTypeName(propertyType: string, text: StayText): string {
   return text.propertyTypes[propertyType] ?? propertyType;
 }

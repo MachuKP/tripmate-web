@@ -1,16 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { StayDates } from "@/lib/dates";
-import { formatCount } from "@/lib/format";
 import type { Locale } from "@/lib/locales";
 import { highlightsOf, type StaySummary } from "@/lib/stays";
-import { getSizeFacts, propertyTypeName } from "./stayFacts";
+import { getSizeFacts, longMinimumStay, propertyTypeName } from "./stayFacts";
 import { StayPrice } from "./StayPrice";
 import { StayRating } from "./StayRating";
 import type { StayText } from "./types";
-
-/** Without dates, long minimum stays need pointing out. */
-const LONG_MINIMUM_NIGHTS = 7;
 
 interface StayCardProps {
   locale: Locale;
@@ -29,6 +25,8 @@ export function StayCard({ locale, text, stay, areaName, href, dates, isAboveFol
     ...getSizeFacts(stay, text, locale),
     ...highlightsOf(stay.features, 2).map((feature) => text.features[feature]),
   ];
+  // A search with dates only finds stays that allow them.
+  const minimumStay = dates ? null : longMinimumStay(stay, text, locale);
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface focus-within:border-accent hover:border-accent sm:flex-row">
@@ -56,9 +54,7 @@ export function StayCard({ locale, text, stay, areaName, href, dates, isAboveFol
               {propertyTypeName(stay.propertyType, text)} · {areaName}
             </p>
             <p>{facts.join(" · ")}</p>
-            {!dates && stay.minNights >= LONG_MINIMUM_NIGHTS && (
-              <p className="font-medium text-ink">{formatCount(stay.minNights, text.minNights, locale)}</p>
-            )}
+            {minimumStay && <p className="font-medium text-ink">{minimumStay}</p>}
           </div>
           <div className="shrink-0">
             <StayPrice locale={locale} text={text} price={stay.price} />

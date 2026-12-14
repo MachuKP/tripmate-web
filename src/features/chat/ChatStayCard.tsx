@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { StarIcon } from "@/components/ui/icons";
-import { propertyTypeName } from "@/features/stays/stayFacts";
+import { longMinimumStay, propertyTypeName } from "@/features/stays/stayFacts";
 import type { StayText } from "@/features/stays/types";
 import { areaName, type Area } from "@/lib/areas";
 import { fill } from "@/lib/format";
@@ -21,6 +21,7 @@ interface ChatStayCardProps {
 export function ChatStayCard({ locale, text, stay, area, href }: ChatStayCardProps) {
   const rating = stay.rating.toFixed(2);
   const place = [propertyTypeName(stay.propertyType, text), area && areaName(area, locale)].filter(Boolean);
+  const minimumStay = longMinimumStay(stay, text, locale);
   return (
     <Link
       href={href}
@@ -32,6 +33,7 @@ export function ChatStayCard({ locale, text, stay, area, href }: ChatStayCardPro
       <span className="min-w-0 flex-1 py-2.5">
         <span className="line-clamp-2 leading-snug font-medium wrap-anywhere">{stay.name}</span>
         <span className="mt-0.5 block truncate text-sm text-muted">{place.join(" · ")}</span>
+        {minimumStay && <span className="block text-sm font-medium">{minimumStay}</span>}
         <span className="mt-1.5 flex items-center justify-between gap-2 tabular-nums">
           <span
             role="img"
