@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-canvas: #0e1213;
+  --color-surface: #171d1f;
+  --color-raised: #20282b;
+  --color-line: #354144;
+  --color-control: #6b7d81;
+  --color-ink: #eef3f3;
+  --color-muted: #a5b4b6;
+  --color-accent: #3fd0bd;
+  --color-accent-strong: #6fe3d3;
+  --color-accent-soft: #17393a;
+  --color-on-accent: #06211e;
+  --color-star: #ffc53d;
+
+  --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Keep anything scrolled into view clear of the sticky header. */
+    scroll-padding-top: 5rem;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* On wide screens the page moves over, so the open chat never covers it.
+   Outside any layer, so it wins over padding set with utility classes. */
+@media (width >= 80rem) {
+  body:has([data-chat-panel]:not([hidden])) > :is(main, footer) {
+    padding-right: 25rem;
+  }
+}
+
+@utility animate-reveal {
+  animation: reveal 220ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A range input that shows only its handle, so two can share one track. */
+@utility slider-handle {
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  outline: none;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    pointer-events: auto;
+    cursor: grab;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    pointer-events: auto;
+    cursor: grab;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
