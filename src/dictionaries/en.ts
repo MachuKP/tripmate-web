@@ -31,7 +31,7 @@ export const en = {
   search: {
     formLabel: "Search stays",
     submit: "Search stays",
-    loadError: "We couldn't load the search just now. Please refresh the page to try again.",
+    loadError: "This is a small demo and search may be busy. Please refresh the page in a moment.",
     location: {
       label: "Where do you want to stay?",
       anywhere: "Anywhere in Bangkok",
@@ -99,7 +99,7 @@ export const en = {
       stopped: "You stopped this answer.",
       failed: "Something went wrong and the answer didn't finish.",
       refused: "I can't help with that. Try asking about staying in Bangkok.",
-      limit: "You've reached the message limit for now. Please come back in an hour.",
+      limit: "This is a demo, so it only answers a limited number of messages. The limit has been reached, so please come back later.",
     },
   },
   footer: { credits: "Data:", places: "area information", photos: "Photos are examples, not the actual stays." },

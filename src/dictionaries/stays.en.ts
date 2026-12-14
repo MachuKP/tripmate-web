@@ -19,7 +19,7 @@ export const results = {
   edit: "Edit search",
   closeEdit: "Cancel",
   loading: "Finding stays…",
-  loadError: "We couldn't load stays just now. Please refresh the page to try again.",
+  loadError: "This is a small demo and search may be busy. Please refresh the page in a moment.",
   shown: "Showing {shown} of {total} stays",
   loadMoreError: "We couldn't load more stays.",
   retry: "Try again",
