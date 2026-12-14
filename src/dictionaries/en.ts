@@ -79,6 +79,7 @@ export const en = {
     clear: "New chat",
     messages: "Messages",
     welcome: "Tell me about your trip and I'll help you find where to stay in Bangkok.",
+    hours: "This demo runs on a MacBook, so chat is only available on weekdays, 1–5 PM Bangkok time.",
     suggestions: [
       "Which area is best for a first visit?",
       "Find me a place with a pool under ฿2,000",
@@ -95,7 +96,7 @@ export const en = {
     openedResults: "Opened your search results",
     retry: "Try again",
     ended: {
-      offline: "Chat is offline right now. You can still search for stays, or try again in a moment.",
+      offline: "Chat is offline right now. It runs on a MacBook and is available on weekdays, 1–5 PM Bangkok time.",
       stopped: "You stopped this answer.",
       failed: "Something went wrong and the answer didn't finish.",
       refused: "I can't help with that. Try asking about staying in Bangkok.",
